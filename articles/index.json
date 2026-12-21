@@ -1,0 +1,12 @@
+[
+  {
+    "title": "欢迎来到我的博客",
+    "file": "welcome.md",
+    "date": "2026-12-20"
+  },
+  {
+    "title": "如何新增文章与部署",
+    "file": "how-to-update.md",
+    "date": "2026-12-20"
+  }
+]

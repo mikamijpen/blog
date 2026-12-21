@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Blog</title>
+  <style>
+    :root {
+      --bg: #111317;
+      --sidebar-bg: #16191f;
+      --surface: #1c2028;
+      --border: #282d37;
+      --text: #d8dee9;
+      --text-muted: #8b949e;
+      --heading: #eef2f8;
+      --accent: #7aa2f7;
+      --accent-bg: rgba(122, 162, 247, 0.12);
+      --code-bg: #1a1e26;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      font-size: 15px;
+      line-height: 1.75;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .top-notice {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 20px;
+      background: var(--sidebar-bg);
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .notice-text {
+      letter-spacing: 0.04em;
+    }
+
+    .mode-btn {
+      background: transparent;
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 2px 10px;
+      font-size: 12px;
+      cursor: pointer;
+      transition: color 0.15s, border-color 0.15s;
+    }
+
+    .mode-btn:hover {
+      color: var(--heading);
+      border-color: var(--accent);
+    }
+
+    .layout {
+      display: flex;
+      min-height: calc(100vh - 41px);
+    }
+
+    .sidebar {
+      width: 260px;
+      flex-shrink: 0;
+      background: var(--sidebar-bg);
+      border-right: 1px solid var(--border);
+      padding: 20px 14px;
+      overflow-y: auto;
+    }
+
+    .nav-group-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 0 10px;
+      margin: 18px 0 8px;
+    }
+
+    .nav-group-title:first-child {
+      margin-top: 0;
+    }
+
+    .nav-list {
+      list-style: none;
+    }
+
+    .nav-item {
+      display: block;
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      padding: 8px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+      line-height: 1.4;
+      margin-bottom: 4px;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .nav-item:hover {
+      background: var(--surface);
+      color: var(--heading);
+    }
+
+    .nav-item.active {
+      background: var(--accent-bg);
+      color: var(--accent);
+      font-weight: 500;
+    }
+
+    .nav-date {
+      display: block;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .content-wrap {
+      flex: 1;
+      min-width: 0;
+      padding: 36px 40px 80px;
+    }
+
+    .content {
+      max-width: 740px;
+      margin: 0 auto;
+      word-wrap: break-word;
+    }
+
+    .markdown h1, .markdown h2, .markdown h3, .markdown h4 {
+      color: var(--heading);
+      font-weight: 600;
+      line-height: 1.35;
+      margin: 1.6em 0 0.6em;
+    }
+
+    .markdown h1 {
+      font-size: 1.75em;
+      margin-top: 0;
+      padding-bottom: 0.35em;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .markdown h2 { font-size: 1.35em; }
+    .markdown h3 { font-size: 1.12em; }
+
+    .markdown p {
+      margin: 0.85em 0;
+    }
+
+    .markdown ul, .markdown ol {
+      margin: 0.8em 0;
+      padding-left: 1.6em;
+    }
+
+    .markdown li {
+      margin: 0.3em 0;
+    }
+
+    .markdown blockquote {
+      margin: 1em 0;
+      padding: 4px 14px;
+      border-left: 3px solid var(--accent);
+      color: var(--text-muted);
+      background: var(--sidebar-bg);
+    }
+
+    .markdown code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.9em;
+      background: var(--code-bg);
+      padding: 2px 5px;
+      border-radius: 4px;
+      color: #c8d3f5;
+    }
+
+    .markdown pre {
+      margin: 1em 0;
+      padding: 14px 16px;
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      overflow-x: auto;
+    }
+
+    .markdown pre code {
+      background: transparent;
+      padding: 0;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .markdown hr {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 1.6em 0;
+    }
+
+    .markdown a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .markdown a:hover {
+      text-decoration: underline;
+    }
+
+    .raw-text {
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "PingFang SC", "Microsoft YaHei", monospace;
+      font-size: 14px;
+      line-height: 1.8;
+      color: var(--text);
+    }
+
+    .status-msg {
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    @media (max-width: 768px) {
+      .layout {
+        flex-direction: column;
+      }
+      .sidebar {
+        width: 100%;
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+        padding: 14px;
+      }
+      .content-wrap {
+        padding: 24px 18px 60px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="top-notice">
+    <span class="notice-text">复制请注明出处</span>
+    <button id="toggle-raw" class="mode-btn" type="button">切换原文</button>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="nav-group-title">每日记录</div>
+      <ul id="daily-list" class="nav-list">
+        <li class="status-msg" style="padding: 6px 10px;">加载中...</li>
+      </ul>
+
+      <div class="nav-group-title">文章收录</div>
+      <ul id="article-list" class="nav-list">
+        <li class="status-msg" style="padding: 6px 10px;">加载中...</li>
+      </ul>
+    </aside>
+
+    <main class="content-wrap">
+      <article id="content" class="content markdown">
+        <p class="status-msg">加载中...</p>
+      </article>
+    </main>
+  </div>
+
+  <script>
+    const contentEl = document.getElementById("content");
+    const dailyListEl = document.getElementById("daily-list");
+    const articleListEl = document.getElementById("article-list");
+    const toggleRawBtn = document.getElementById("toggle-raw");
+
+    let rawMode = false;
+    let currentMarkdown = "";
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderInline(text) {
+      let s = escapeHtml(text);
+      s = s.replace(/`([^`]+)`/g, "<code>$1</code>");
+      s = s.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+      s = s.replace(/\*([^*]+)\*/g, "<em>$1</em>");
+      s = s.replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+      return s;
+    }
+
+    function parseMarkdown(md) {
+      const lines = md.replace(/\r\n/g, "\n").split("\n");
+      const out = [];
+      let inCode = false;
+      let codeLines = [];
+      let listType = null;
+
+      function closeList() {
+        if (listType) {
+          out.push(listType === "ul" ? "</ul>" : "</ol>");
+          listType = null;
+        }
+      }
+
+      for (const line of lines) {
+        if (line.trim().startsWith("```")) {
+          closeList();
+          if (!inCode) {
+            inCode = true;
+            codeLines = [];
+          } else {
+            out.push("<pre><code>" + escapeHtml(codeLines.join("\n")) + "</code></pre>");
+            inCode = false;
+          }
+          continue;
+        }
+
+        if (inCode) {
+          codeLines.push(line);
+          continue;
+        }
+
+        const trimmed = line.trim();
+        if (!trimmed) {
+          closeList();
+          continue;
+        }
+
+        const headingMatch = trimmed.match(/^(#{1,4})\s+(.+)$/);
+        if (headingMatch) {
+          closeList();
+          const level = headingMatch[1].length;
+          out.push(`<h${level}>${renderInline(headingMatch[2])}</h${level}>`);
+          continue;
+        }
+
+        if (/^(-{3,}\vert{}\*{3,})$/.test(trimmed)) {
+          closeList();
+          out.push("<hr />");
+          continue;
+        }
+
+        if (trimmed.startsWith("> ")) {
+          closeList();
+          out.push(`<blockquote>${renderInline(trimmed.slice(2))}</blockquote>`);
+          continue;
+        }
+
+        const ulMatch = trimmed.match(/^[-*]\s+(.+)$/);
+        if (ulMatch) {
+          if (listType !== "ul") {
+            closeList();
+            listType = "ul";
+            out.push("<ul>");
+          }
+          out.push(`<li>${renderInline(ulMatch[1])}</li>`);
+          continue;
+        }
+
+        const olMatch = trimmed.match(/^\d+\.\s+(.+)$/);
+        if (olMatch) {
+          if (listType !== "ol") {
+            closeList();
+            listType = "ol";
+            out.push("<ol>");
+          }
+          out.push(`<li>${renderInline(olMatch[1])}</li>`);
+          continue;
+        }
+
+        closeList();
+        out.push(`<p>${renderInline(trimmed)}</p>`);
+      }
+
+      closeList();
+      if (inCode) {
+        out.push("<pre><code>" + escapeHtml(codeLines.join("\n")) + "</code></pre>");
+      }
+      return out.join("\n");
+    }
+
+    function renderCurrent() {
+      if (rawMode) {
+        contentEl.className = "content raw-text";
+        contentEl.textContent = currentMarkdown;
+        toggleRawBtn.textContent = "切换排版";
+      } else {
+        contentEl.className = "content markdown";
+        contentEl.innerHTML = parseMarkdown(currentMarkdown);
+        toggleRawBtn.textContent = "切换原文";
+      }
+    }
+
+    function setActiveNav(key) {
+      document.querySelectorAll(".nav-item").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.target === key);
+      });
+    }
+
+    async function loadMarkdown(path, key, title) {
+      setActiveNav(key);
+      contentEl.className = "content markdown";
+      contentEl.innerHTML = '<p class="status-msg">加载中...</p>';
+
+      try {
+        const res = await fetch(path, { cache: "no-cache" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        currentMarkdown = await res.text();
+        document.title = title ? `${title} - Blog` : "Blog";
+        renderCurrent();
+        window.scrollTo(0, 0);
+      } catch (err) {
+        contentEl.innerHTML = `
+          <p class="status-msg">无法加载文件：<code>${escapeHtml(path)}</code>（${escapeHtml(err.message)}）</p>
+          <p class="status-msg">提示：如果是本地直接双击打开 html，浏览器会拦截 fetch 读取。请在目录运行 <code>python -m http.server 8000</code> 后访问 <code>http://localhost:8000</code>，或推送到 GitHub Pages 后直接访问。</p>
+        `;
+      }
+    }
+
+    async function initSection(jsonPath, listEl, prefix, emptyText) {
+      try {
+        const res = await fetch(jsonPath, { cache: "no-cache" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const items = await res.json();
+
+        if (!Array.isArray(items) || items.length === 0) {
+          listEl.innerHTML = `<li class="status-msg" style="padding:6px 10px;">${emptyText}</li>`;
+          return [];
+        }
+
+        listEl.innerHTML = "";
+        items.forEach((item) => {
+          const li = document.createElement("li");
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "nav-item";
+          btn.dataset.target = `${prefix}/${item.file}`;
+          btn.innerHTML = `${escapeHtml(item.title)}${item.date ? `<span class="nav-date">${escapeHtml(item.date)}</span>` : ""}`;
+          btn.addEventListener("click", () => {
+            location.hash = `#${prefix}/${encodeURIComponent(item.file)}`;
+          });
+          li.appendChild(btn);
+          listEl.appendChild(li);
+        });
+        return items;
+      } catch (err) {
+        listEl.innerHTML = '<li class="status-msg" style="padding:6px 10px;">目录加载失败</li>';
+        return [];
+      }
+    }
+
+    function routeFromHash(dailies, articles) {
+      const hash = decodeURIComponent(location.hash.replace(/^#/, ""));
+      if (hash.startsWith("article/")) {
+        const file = hash.slice("article/".length);
+        const found = articles.find((a) => a.file === file);
+        loadMarkdown(`./articles/${file}`, `article/${file}`, found ? found.title : file);
+        return;
+      }
+      if (hash.startsWith("daily/")) {
+        const file = hash.slice("daily/".length);
+        const found = dailies.find((d) => d.file === file);
+        loadMarkdown(`./daily/${file}`, `daily/${file}`, found ? found.title : file);
+        return;
+      }
+      if (dailies.length > 0) {
+        const first = dailies[0];
+        loadMarkdown(`./daily/${first.file}`, `daily/${first.file}`, first.title);
+      } else if (articles.length > 0) {
+        const first = articles[0];
+        loadMarkdown(`./articles/${first.file}`, `article/${first.file}`, first.title);
+      } else {
+        contentEl.innerHTML = '<p class="status-msg">暂无内容</p>';
+      }
+    }
+
+    toggleRawBtn.addEventListener("click", () => {
+      rawMode = !rawMode;
+      renderCurrent();
+    });
+
+    (async () => {
+      const [dailies, articles] = await Promise.all([
+        initSection("./daily/index.json", dailyListEl, "daily", "暂无记录"),
+        initSection("./articles/index.json", articleListEl, "article", "暂无文章")
+      ]);
+      window.addEventListener("hashchange", () => routeFromHash(dailies, articles));
+      routeFromHash(dailies, articles);
+    })();
+  </script>
+</body>
+</html>
